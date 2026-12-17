@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Northline TV</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Northline">
+<meta name="theme-color" content="#0d1520">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="web.css">
+<script src="web.js"></script>
+<script src="../node_modules/hls.js/dist/hls.min.js"></script>
+<script src="../node_modules/mpegts.js/dist/mpegts.js"></script>
+</head>
+<body>
+
+<!-- sign in: your own TV service -->
+<section id="signin" class="screen" hidden>
+  <div class="card">
+    <h1>Add your TV service</h1>
+    <p class="dim">Use the server, username and password from your provider, the same as on a Fire Stick.</p>
+    <form id="signinForm" autocomplete="off">
+      <fieldset>
+        <legend>Server</legend>
+        <label class="radio"><input type="radio" name="server" value="alleycattv.com:80" checked> alleycattv.com:80 · Alley Cat</label>
+        <label class="radio"><input type="radio" name="server" value="AlleyCatWorld.com"> AlleyCatWorld.com · Alley Cat World</label>
+        <label class="radio"><input type="radio" name="server" value="custom"> Type your own server…</label>
+        <input id="customServer" type="text" placeholder="example.com:8080" hidden>
+      </fieldset>
+      <div class="two">
+        <label>Name (optional)<input id="svcName" type="text" placeholder="AC"></label>
+        <label>Username<input id="user" type="text" required></label>
+      </div>
+      <label>Password<input id="pass" type="password" required></label>
+      <div class="row">
+        <button type="submit" class="primary" id="signinBtn">Sign in</button>
+        <button type="button" id="signinCancel" class="ghost" hidden>Cancel</button>
+        <span class="dim small">Your login stays on this computer and only goes to your provider.</span>
+      </div>
+      <p id="signinError" class="error" hidden></p>
+    </form>
+  </div>
+</section>
+
+<!-- the guide -->
+<section id="main" class="screen" hidden>
+  <aside id="side">
+    <div class="brand"><span class="logo" aria-hidden="true"></span>Northline TV</div>
+    <label class="svcLabel" for="svcSelect">TV service</label>
+    <select id="svcSelect"></select>
+    <p id="expiry" class="dim small"></p>
+    <button id="svcStatus" class="svcStatus" hidden></button>
+    <div id="modes" role="tablist">
+      <button role="tab" data-mode="live" class="on">Live TV</button>
+      <button role="tab" data-mode="movie">Movies</button>
+      <button role="tab" data-mode="series">Shows</button>
+    </div>
+    <input id="search" type="search" placeholder="Search channels  (Ctrl+F)">
+    <nav id="groups" aria-label="Groups"></nav>
+    <input id="vodSearch" type="search" placeholder="Search all movies  (Ctrl+F)" hidden>
+    <nav id="vodGroups" aria-label="Categories" hidden></nav>
+    <button id="recPill" hidden></button>
+    <div class="sideBtns">
+      <button id="addSvc" class="ghost small">＋ Add service</button>
+      <button id="settingsBtn" class="ghost small">Settings</button>
+    </div>
+  </aside>
+  <div id="content">
+    <div id="top">
+      <div id="playerBox">
+        <video id="video" playsinline></video>
+        <div id="playerMsg" hidden></div>
+        <button id="pauseBig" hidden aria-label="Play">▶</button>
+        <div id="busyBox" hidden>
+          <b id="busyTitle"></b>
+          <p id="busyText"></p>
+          <div class="busyBtns"><button id="busyAlt" class="primary" hidden></button><button id="busyRetry" class="ghost">⟳ Try again</button></div>
+          <small id="busyNote" class="dim">It checks again every few seconds and starts by itself when the screen frees up.</small>
+        </div>
+        <div id="recTag" hidden></div>
+        <div id="pausedTag" hidden></div>
+        <div id="playerBar">
+          <button id="playPause" title="Pause (Space)" aria-label="Pause">❚❚</button>
+          <button id="muteBtn" title="Mute (M)" aria-label="Mute">🔊</button>
+          <input id="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+          <button id="recBtn" title="Record this show (R)" aria-label="Record">⏺</button>
+          <button id="liveBtn" class="live on" title="Back to live (L)">● LIVE</button>
+          <span id="behind" class="small"></span>
+          <span class="grow"></span>
+          <button id="pipBtn" title="Picture in picture (P)" aria-label="Picture in picture">⧉</button>
+          <button id="fsBtn" title="Full screen (F)" aria-label="Full screen">⛶</button>
+        </div>
+      </div>
+      <div id="info">
+        <div id="infoCh" class="dim"></div>
+        <h2 id="infoTitle">Pick a channel</h2>
+        <div id="infoTime" class="accent"></div>
+        <p id="infoDesc" class="dim"></p>
+        <p class="dim small keys">Click to watch · double-click for full screen · right-click a show to record · ↑↓ channel · Space pause · ←→ rewind/skip · L live · R record · F full screen · M mute · P picture-in-picture · ★ favorite</p>
+      </div>
+    </div>
+    <div id="today" hidden></div>
+    <div id="timeline"></div>
+    <div id="list" role="list"></div>
+    <div id="vodView" hidden>
+      <div id="vodHead"><h2 id="vodTitle">Movies</h2><span id="vodStatus" class="dim small"></span></div>
+      <div id="vodGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- a movie or show -->
+<dialog id="detail">
+  <div class="detailTop">
+    <img id="dPoster" alt="">
+    <div class="detailText">
+      <h2 id="dTitle"></h2>
+      <div id="dMeta" class="accent small"></div>
+      <p id="dPlot" class="dim"></p>
+      <p id="dCast" class="dim small"></p>
+      <div class="row" id="dBtns">
+        <button id="dPlay" class="primary">▶ Play</button>
+        <button id="dResume" class="primary" hidden></button>
+        <button id="dList" class="ghost"></button>
+        <span class="grow"></span>
+        <button id="dClose" class="ghost">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="dSeasons" role="tablist"></div>
+  <div id="dEpisodes"></div>
+</dialog>
+
+<!-- full-window player for movies and episodes -->
+<section id="vodPlayer" hidden>
+  <video id="vodVideo" controls playsinline></video>
+  <div id="vodBar">
+    <button id="vodBack">← Back</button>
+    <span id="vodNow"></span>
+    <span class="grow"></span>
+    <button id="vodNext" hidden>Next episode ▶</button>
+  </div>
+  <div id="vodMsg" hidden></div>
+</section>
+
+<!-- settings -->
+<dialog id="settings">
+  <h2>Settings</h2>
+  <h3>Your TV services</h3>
+  <div id="svcList"></div>
+  <button id="settingsAdd" class="ghost small">＋ Add another service</button>
+  <h3 id="useLogTitle">Used while this laptop wasn’t on it</h3>
+  <div id="useLog"></div>
+  <p class="dim small">Checked every 5 minutes. Your service only says how many screens are in use, not who or where, so this can be your other devices too.</p>
+  <h3>TV guide</h3>
+  <label class="radio"><input id="useOther" type="checkbox"> Use my other services' guides for channels that are empty here</label>
+  <div class="row small" style="margin-top:8px"><label>Times in event channel names <select id="nameZoneSel"><option value="ET">Eastern (ET)</option><option value="CT">Central (CT)</option><option value="MT">Mountain (MT)</option><option value="PT">Pacific (PT)</option><option value="">Already my time</option></select></label></div>
+  <div class="row small" style="margin-top:8px"><label>Backup TV guide <select id="backupSel"><option value="us">US channels (epgshare01, free)</option><option value="sports">US sports (epgshare01, free)</option><option value="custom">My own link…</option><option value="off">Off</option></select></label></div>
+  <input id="backupUrl" type="url" placeholder="https://…xml or .xml.gz" style="width:100%;margin-top:8px" hidden>
+  <p class="dim small">Fills channels your provider's guide leaves empty (A&amp;E, AMC, ABC News…). Sports channels like "NFL 01: Bears at Lions" get the real game time from the game schedule.</p>
+  <div class="row small" style="margin-top:4px"><span id="guideStatus" class="grow dim"></span><button id="guideNow" class="ghost small">Update the guide now</button></div>
+  <h3 id="recSection">Recordings</h3>
+  <div class="recFolder"><span id="recDir" class="small"></span><button id="recChoose" class="ghost small">Choose…</button><button id="recOpen" class="ghost small">Open folder</button></div>
+  <div class="row small" style="margin-top:8px">
+    <label>Start <select id="recEarly"><option value="0">on time</option><option value="1">1 min early</option><option value="2">2 min early</option><option value="5">5 min early</option></select></label>
+    <label>End <select id="recLate"><option value="0">on time</option><option value="5">5 min late</option><option value="10">10 min late</option><option value="15">15 min late</option><option value="30">30 min late</option><option value="60">1 hour late</option></select></label>
+    <span id="recFree" class="dim"></span>
+  </div>
+  <div id="recList" style="margin-top:8px"></div>
+  <p class="dim small">Recordings are .ts video files: they play in VLC and Windows Media Player. Keep the laptop on with Northline open (minimized is fine) while it records.</p>
+  <h3>Playback</h3>
+  <label class="radio"><input type="radio" name="fmt" value="ts"> TS (like the Fire Stick, lowest delay)</label>
+  <label class="radio"><input type="radio" name="fmt" value="m3u8"> HLS (try if a channel won't play)</label>
+  <h3>Updates</h3>
+  <p class="dim small">Northline TV <span id="ver"></span></p>
+  <button id="checkUpd" class="ghost small">Check for updates</button>
+  <p id="updMsg" class="small"></p>
+  <div class="row"><span class="grow"></span><button id="closeSettings" class="primary">Done</button></div>
+</dialog>
+
+<!-- right-click menu in the guide -->
+<div id="ctxMenu" hidden></div>
+
+<!-- record every show with these words -->
+<dialog id="ruleDlg">
+  <h2>Record every show called…</h2>
+  <p class="dim small">Records every show whose name has these words, from the guide, as long as Northline is open.</p>
+  <label class="small dim">Words in the show name<input id="ruleWords" type="text" placeholder="Suns" style="width:100%;margin-top:6px"></label>
+  <label class="radio" style="margin-top:12px"><input id="ruleAny" type="checkbox"> On any channel (not just <span id="ruleCh"></span>)</label>
+  <div class="row"><span class="grow"></span><button id="ruleCancel" class="ghost">Cancel</button><button id="ruleSave" class="primary">Record them</button></div>
+</dialog>
+
+<!-- login details for a service -->
+<dialog id="loginDlg">
+  <h2 id="loginTitle">Login details</h2>
+  <div id="loginRows"></div>
+  <p id="loginHint" class="accent small"></p>
+  <p id="loginStatus" class="small"></p>
+  <p class="dim small">Use these to sign in on another device, like your Fire Stick.</p>
+  <div class="row"><span class="grow"></span><button id="loginClose" class="primary">Done</button></div>
+</dialog>
+
+<script src="chkey.js"></script>
+<script src="app.js"></script>
+<script src="vod.js"></script>
+<script src="rec.js"></script>
+<script src="fill.js"></script>
+<script src="sports.js"></script>
+<script src="status.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+/* Northline in a web browser: phone and small-screen layout. The big-screen layout is the Windows/Mac app's own. */
+html.web .keys { display: none; }                 /* keyboard tips are for the laptop app */
+html.web #recBtn, html.web #recPill { display: none !important; }   /* no recording in a browser */
+html.ios #volume { display: none; }               /* iPhone volume is the side buttons */
+
+@media (hover: none) {
+  #playerBar { opacity: 1 !important; pointer-events: auto !important; }
+  #vodBar { opacity: 1; }
+  #playerBar button, #vodBar button { min-height: 40px; min-width: 44px; }
+}
+
+@media (max-width: 820px) {
+  html, body { overflow: hidden; }
+  #main { flex-direction: column; }
+  #side { width: auto; border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; flex-wrap: wrap; align-items: center; padding: 8px 10px; gap: 6px; flex: none; padding-top: max(8px, env(safe-area-inset-top)); }
+  #side .brand, #side .svcLabel, #expiry { display: none; }
+  #svcSelect { flex: 1 1 120px; min-width: 0; padding: 7px 9px; }
+  #modes { flex: 1 1 200px; }
+  #modes button { padding: 8px 4px; font-size: 13px; }
+  #search, #vodSearch { flex: 1 1 100%; font-size: 16px; padding: 8px 10px; }   /* 16px: Safari won't zoom in */
+  #groups, #vodGroups { flex: 1 1 100%; flex-direction: row; overflow-x: auto; overflow-y: hidden; margin: 0; gap: 4px; max-height: 44px; -webkit-overflow-scrolling: touch; }
+  #groups button, #vodGroups button { flex: none; padding: 8px 12px; background: var(--cell); border-radius: 16px; }
+  .sideBtns { flex: 0 0 auto; order: 1; }
+  .sideBtns button { padding: 7px 9px; font-size: 12px; }
+  #svcStatus { display: none !important; }
+  #svcSelect { order: 1; }
+  #modes { order: 2; }
+  #search, #vodSearch { order: 3; }
+  #groups, #vodGroups { order: 4; }
+
+  #content { min-height: 0; }
+  #top { flex-direction: column; height: auto; padding: 0; gap: 0; flex: none; }
+  #playerBox { width: 100%; aspect-ratio: 16 / 9; border-radius: 0; flex: none; }
+  #info { padding: 8px 12px; gap: 2px; flex: none; }
+  #info h2 { font-size: 18px; }
+  #infoDesc { display: none; }
+  #info { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
+  #infoCh { flex: 1 1 100%; font-size: 12px; }
+  #timeline { padding: 0 8px; }
+  #timeline .day { width: 150px; font-size: 11px; }
+  #list { padding: 4px 8px 30px; padding-bottom: max(30px, env(safe-area-inset-bottom)); }
+  .ch { height: 52px; }
+  .ch .name { width: 147px; padding: 0 6px; gap: 6px; }
+  .ch .num { display: none; }
+  .ch .icon { width: 30px; }
+  .ch .nm { font-size: 13px; }
+  .prog { padding: 0 7px; font-size: 13px; }
+
+  #vodHead { padding: 10px 12px 6px; }
+  #vodGrid { padding: 6px 10px 24px; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+  .detailTop { flex-direction: column; }
+  #dPoster { width: 140px; }
+  #signin .card { padding: 22px 18px; }
+  .two { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,12 @@
+# Northline TV for iPhone: paste this into QNAP Container Station › Applications › Create.
+# Change ACCESS_KEY to your own private word (8+ letters/numbers). It goes at the end of the link you share.
+services:
+  northline-web:
+    image: ghcr.io/jasonchaplinski-commits/northline-web:latest
+    container_name: northline-web
+    restart: unless-stopped
+    ports:
+      - "8880:8880"
+    environment:
+      - ACCESS_KEY=change-this-to-your-own-word
+    mem_limit: 512m

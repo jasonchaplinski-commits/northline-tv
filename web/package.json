@@ -1,0 +1,10 @@
+{
+  "name": "northline-web",
+  "version": "1.0.0",
+  "description": "Northline TV in a web browser (iPhone), with a small relay that runs at home",
+  "main": "server.js",
+  "private": true,
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "hls.js": "1.5.20", "mpegts.js": "1.7.3" }
+}
