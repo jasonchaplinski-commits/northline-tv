@@ -55,6 +55,11 @@ footer { margin-top:26px; font-size:13px; color:var(--dim); }
       <a href="https://github.com/jasonchaplinski-commits/northline-tv/releases/latest/download/NorthlineTV.apk">NorthlineTV.apk</a>
       <div class="small">On a Fire Stick, use the Downloader app with your usual code.</div>
     </div>
+    <div class="card">
+      <h3>iPhone, iPad</h3>
+      <a href="https://apps.apple.com/app/id1628995509">Smarters Player Lite</a>
+      <div class="small">Free on the App Store, by WHMCS Smarters. Pick "Login with Xtream Codes API" and use your own server, username and password. Or try <a href="https://apps.apple.com/search?term=GSE%20Smart%20IPTV">GSE Smart IPTV</a>.</div>
+    </div>
   </div>
 
   <footer><span id="ver"></span> · <a href="https://github.com/jasonchaplinski-commits/northline-tv/releases" style="color:var(--dim)">All versions</a></footer>
@@ -67,7 +72,7 @@ footer { margin-top:26px; font-size:13px; color:var(--dim); }
     var ua = navigator.userAgent || '';
     var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
     if (/android/i.test(ua) || /AFT/.test(ua)) return 'android';
-    if (/iphone|ipad|ipod/i.test(ua)) return 'ios';
+    if (/iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
     if (/win/i.test(plat) || /windows/i.test(ua)) return 'win';
     if (/mac/i.test(plat) || /macintosh/i.test(ua)) return 'mac';
     return '';
@@ -82,8 +87,9 @@ footer { margin-top:26px; font-size:13px; color:var(--dim); }
       steps = ['Open NorthlineTV.dmg and drag Northline TV into Applications.', 'The first time: right-click Northline TV in Applications, choose Open, then Open again.', 'Sign in with your server, username and password.']; }
     else if (o === 'android') { t.textContent = 'Northline TV for Android'; x.textContent = 'Looks like you are on Android.'; b.href = 'https://github.com/jasonchaplinski-commits/northline-tv/releases/latest/download/NorthlineTV.apk'; b.textContent = 'Download the app';
       steps = ['Open NorthlineTV.apk when it finishes downloading and allow installing from your browser if asked.']; }
-    else if (o === 'ios') { t.textContent = 'Not on iPhone or iPad yet'; x.textContent = 'Northline TV is for Windows, Mac, Fire Stick and Android.'; }
-    b.hidden = !(o === 'win' || o === 'mac' || o === 'android');
+    else if (o === 'ios') { t.textContent = 'On iPhone or iPad'; x.textContent = 'Northline isn\u2019t in the App Store, so use the free Smarters Player Lite app with your own TV service login.'; b.href = 'https://apps.apple.com/app/id1628995509'; b.textContent = 'Get Smarters Player Lite';
+      steps = ['Install Smarters Player Lite by WHMCS Smarters (free). Skip look-alike apps that ask you to pay before you can sign in.', 'Open it and pick \u201cLogin with Xtream Codes API\u201d.', 'Enter any name, your username and password, and your server with http:// and the port, for example http://alleycattv.com:80.', 'Tap Add User, then tap your new user to load the channels.']; }
+    b.hidden = !(o === 'win' || o === 'mac' || o === 'android' || o === 'ios');
     s.innerHTML = ''; steps.forEach(function (z) { var li = document.createElement('li'); li.textContent = z; s.appendChild(li); });
     s.hidden = !steps.length;
     document.getElementById('winLink').href = win;
